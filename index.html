@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Digital Dashboard</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        /* Define the moving geometric background */
+        @keyframes moveGradient {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        .geometric-bg {
+            background: linear-gradient(-45deg, #0f0f0f, #1a1a1a, #0d0d0d, #242424);
+            background-size: 400% 400%;
+            animation: moveGradient 15s ease infinite;
+            min-height: 100vh;
+            color: #E5E7EB; /* Light gray text */
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Styling for the left sidebar */
+        .sidebar {
+            transition: transform 0.3s ease;
+            transform: translateX(-100%);
+            z-index: 50;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        /* Custom scrollbar for chat/content areas */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4B5563;
+        }
+
+        /* Utility classes for customization area */
+        .customizable-content:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5);
+        }
+
+        /* News Box Styling */
+        #news-box-small {
+            transition: all 0.5s ease-in-out;
+            cursor: pointer;
+            z-index: 40;
+            position: fixed;
+            right: 1.5rem;
+            bottom: 1.5rem;
+            width: 300px;
+            height: 150px;
+        }
+
+        #news-box-expanded {
+            transition: all 0.5s ease-in-out;
+            z-index: 50;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            width: 90%;
+            max-width: 800px;
+            height: 90%;
+            max-height: 600px;
+            pointer-events: none;
+        }
+
+        #news-box-expanded.active {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="geometric-bg text-gray-200">
+
+    <!-- Main Application Container -->
+    <div id="app" class="min-h-screen flex flex-col">
+
+        <!-- Header/Navigation Bar -->
+        <header class="bg-gray-900/50 backdrop-blur-sm shadow-lg p-4 flex justify-between items-center sticky top-0 z-30 border-b border-gray-700/50">
+            <!-- Burger Menu -->
+            <button id="burger-menu" class="p-2 rounded-lg hover:bg-gray-700 transition duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+
+            <!-- Logo/Title -->
+            <h1 class="text-xl md:text-2xl font-bold text-indigo-400">Digital Hub</h1>
+
+            <!-- User Info and Welcome -->
+            <div class="flex items-center space-x-3">
+                <p class="text-sm md:text-base font-medium hidden sm:block">Welcome back, User!</p>
+                <div class="relative w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-lg font-bold text-white ring-2 ring-indigo-400">
+                    U
+                    <!-- Standard User Pic Placeholder -->
+                </div>
+            </div>
+        </header>
+
+        <!-- Left Sidebar (Navigation) -->
+        <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 w-56 bg-gray-900 shadow-2xl p-4 flex flex-col border-r border-gray-700/50">
+            <h2 class="text-lg font-semibold mb-6 text-indigo-400">Navigation</h2>
+            <nav class="flex flex-col space-y-3">
+                <a href="#" data-page="work" class="nav-link p-3 rounded-lg flex items-center space-x-3 bg-indigo-700/30 text-indigo-300 font-medium hover:bg-indigo-700/50 transition duration-200">
+                    <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    <span>Work</span>
+                </a>
+                <a href="#" data-page="home" class="nav-link p-3 rounded-lg flex items-center space-x-3 hover:bg-gray-800 transition duration-200">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span>Home</span>
+                </a>
+                <a href="#" data-page="casual" class="nav-link p-3 rounded-lg flex items-center space-x-3 hover:bg-gray-800 transition duration-200">
+                    <i data-lucide="paint-roller" class="w-5 h-5"></i>
+                    <span>Casual (Custom)</span>
+                </a>
+                <a href="#" data-page="ai" class="nav-link p-3 rounded-lg flex items-center space-x-3 hover:bg-gray-800 transition duration-200">
+                    <i data-lucide="brain" class="w-5 h-5"></i>
+                    <span>AI Assistant</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="content-area" class="flex-grow p-4 md:p-8 transition-all duration-300">
+            <!-- Content will be dynamically inserted here -->
+            <div id="page-work"></div>
+            <div id="page-home" class="hidden"></div>
+            <div id="page-casual" class="hidden"></div>
+            <div id="page-ai" class="hidden"></div>
+        </main>
+
+        <!-- News Box (Small Floating) -->
+        <div id="news-box-small" onclick="toggleNews(true)"
+             class="bg-gray-800 p-4 rounded-xl shadow-2xl ring-1 ring-gray-700/50 hover:ring-indigo-500/80 transform hover:scale-[1.02] transition duration-300">
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="text-indigo-400 font-bold flex items-center space-x-1">
+                    <i data-lucide="newspaper" class="w-4 h-4"></i>
+                    <span>News Feed</span>
+                </h3>
+                <span class="text-xs text-gray-400">Tap to expand</span>
+            </div>
+            <p class="text-sm text-gray-300 line-clamp-2">Project 'Aurora' successfully launched in Q3. Read about the team's victory and future goals...</p>
+        </div>
+
+        <!-- News Box (Expanded/Modal) -->
+        <div id="news-box-expanded" class="bg-gray-900 p-6 rounded-3xl shadow-3xl flex flex-col">
+            <div class="flex justify-between items-center border-b border-gray-700 pb-3 mb-4">
+                <h2 class="text-2xl font-bold text-indigo-400">Global & Internal News Feed</h2>
+                <button onclick="toggleNews(false)" class="p-2 rounded-full hover:bg-gray-800 transition duration-200">
+                    <i data-lucide="x" class="w-6 h-6 text-gray-400"></i>
+                </button>
+            </div>
+            <div class="space-y-4 overflow-y-auto custom-scrollbar flex-grow">
+                <article class="p-3 bg-gray-800/70 rounded-lg">
+                    <h3 class="font-semibold text-lg text-green-400">Success Story: Project Aurora Launch</h3>
+                    <p class="text-sm text-gray-300 mt-1">The 'Aurora' initiative concluded this week, beating projections by 15%. This marks a significant milestone in our cloud migration strategy. Details on bonuses and next steps are available in the attached report.</p>
+                </article>
+                <article class="p-3 bg-gray-800/70 rounded-lg">
+                    <h3 class="font-semibold text-lg text-yellow-400">Security Update Required</h3>
+                    <p class="text-sm text-gray-300 mt-1">Please ensure your MFA settings are updated by the end of the month. A new security protocol is being rolled out globally.</p>
+                </article>
+                <article class="p-3 bg-gray-800/70 rounded-lg">
+                    <h3 class="font-semibold text-lg text-blue-400">Community Outreach Program</h3>
+                    <p class="text-sm text-gray-300 mt-1">Volunteer applications for the annual coding workshop are now open. Join us in mentoring the next generation of tech leaders!</p>
+                </article>
+                <!-- Add more news items here -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // --- Core Application State & Constants ---
+        const mainContent = document.getElementById('content-area');
+        const sidebar = document.getElementById('sidebar');
+        const burgerMenu = document.getElementById('burger-menu');
+        const newsBoxSmall = document.getElementById('news-box-small');
+        const newsBoxExpanded = document.getElementById('news-box-expanded');
+        const navLinks = document.querySelectorAll('.nav-link');
+        let currentPage = 'work'; // Default page
+
+        // --- Sidebar and Menu Logic ---
+        burgerMenu.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Hide sidebar when a link is clicked (mobile friendly)
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageName = link.getAttribute('data-page');
+                loadPage(pageName);
+                sidebar.classList.remove('active');
+                
+                // Update active link styling
+                navLinks.forEach(l => l.classList.remove('bg-indigo-700/30', 'text-indigo-300', 'font-medium'));
+                link.classList.add('bg-indigo-700/30', 'text-indigo-300', 'font-medium');
+                link.classList.remove('hover:bg-gray-800');
+            });
+        });
+
+        // --- News Box Logic ---
+        function toggleNews(expand) {
+            if (expand) {
+                newsBoxExpanded.classList.add('active');
+                newsBoxSmall.style.display = 'none';
+            } else {
+                newsBoxExpanded.classList.remove('active');
+                newsBoxSmall.style.display = 'block';
+            }
+        }
+
+        // --- Simulated AI/Notification Data ---
+        const MOCK_DATA = {
+            email: 7,
+            projects: 3,
+            requests: 1,
+            contacts: 5,
+            home_tasks: [
+                { id: 1, name: "Cook Chicken Curry", type: "recipe", status: "pending", expiry: "2025-11-01" },
+                { id: 2, name: "Clean Oven", type: "cleaning", status: "critical", expiry: "2025-10-31" },
+                { id: 3, name: "Buy Eggs", type: "shopping", status: "warning", expiry: "2025-11-05" }
+            ],
+            ai_chat_history: [
+                { role: 'ai', text: 'Hello! I am your local AI Assistant. How can I simplify your tasks today?' }
+            ]
+        };
+
+        // --- Utility for creating dashboard boxes ---
+        function createDashboardBox(id, title, value, icon, color) {
+            return `
+                <div class="p-6 md:p-8 rounded-2xl bg-gray-800/70 shadow-xl flex flex-col justify-between transform hover:scale-[1.03] transition duration-300 cursor-pointer ring-1 ring-gray-700/50">
+                    <div class="flex justify-between items-start">
+                        <h2 class="text-xl md:text-2xl font-semibold text-gray-100">${title}</h2>
+                        ${value > 0 ? `<div class="w-6 h-6 bg-${color}-500 text-white rounded-full flex items-center justify-center text-xs font-bold ring-2 ring-gray-800">${value}</div>` : ''}
+                    </div>
+                    <div class="mt-4 flex justify-between items-end">
+                        <p class="text-sm text-gray-400">View updates and send/receive.</p>
+                        <i data-lucide="${icon}" class="w-8 h-8 text-${color}-400"></i>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Page Content Definitions ---
+
+        // 1. WORK PAGE
+        function renderWorkPage() {
+            const boxes = `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    ${createDashboardBox('email', 'Email Inbox', MOCK_DATA.email, 'mail', 'indigo')}
+                    ${createDashboardBox('projects', 'Active Projects', MOCK_DATA.projects, 'clipboard-list', 'green')}
+                    ${createDashboardBox('requests', 'Open Requests', MOCK_DATA.requests, 'file-plus', 'yellow')}
+                    ${createDashboardBox('contacts', 'Advisors & Mngrs', MOCK_DATA.contacts, 'users', 'blue')}
+                </div>
+            `;
+
+            const workspaceTools = `
+                <h2 class="text-2xl font-bold text-gray-100 mb-4 border-b border-gray-700 pb-2">Workspace Tools & Actions</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Reporting Issue -->
+                    <div class="p-5 bg-gray-800/70 rounded-xl flex items-center justify-between">
+                        <span class="text-lg">Report an Issue/Problem</span>
+                        <button class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition">Submit Report</button>
+                    </div>
+                    <!-- Progress Check/Change -->
+                    <div class="p-5 bg-gray-800/70 rounded-xl flex items-center justify-between">
+                        <span class="text-lg">View/Change Project Progress</span>
+                        <button class="px-4 py-2 bg-yellow-600 rounded-lg hover:bg-yellow-700 transition">Go to Tracker</button>
+                    </div>
+                    <!-- Request Transfer -->
+                    <div class="p-5 bg-gray-800/70 rounded-xl flex items-center justify-between">
+                        <span class="text-lg">Request Transfer / Resource</span>
+                        <button class="px-4 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-700 transition">Create Request</button>
+                    </div>
+                    <!-- Request Proposal -->
+                    <div class="p-5 bg-gray-800/70 rounded-xl flex items-center justify-between">
+                        <span class="text-lg">Request a New Proposal</span>
+                        <button class="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition">New Proposal</button>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-6">*Note: Email functionality is simulated in this environment. Sending/receiving would connect to a backend service.</p>
+            `;
+
+            document.getElementById('page-work').innerHTML = boxes + workspaceTools;
+            lucide.createIcons(); // Re-initialize icons
+        }
+
+        // 2. HOME PAGE
+        function renderHomePage() {
+            const notifications = MOCK_DATA.home_tasks.map(task => {
+                let color = 'text-gray-400';
+                let action = '';
+                if (task.status === 'critical') {
+                    color = 'text-red-500';
+                    action = 'URGENT: Item is expiring or needs immediate attention!';
+                } else if (task.status === 'warning') {
+                    color = 'text-yellow-500';
+                    action = 'Reminder: Approaching expiry.';
+                } else if (task.type === 'recipe') {
+                    action = 'AI Suggestion: Start cooking?';
+                } else if (task.type === 'cleaning') {
+                    action = 'AI Help: Need the right cleaning method?';
+                }
+
+                return `
+                    <li class="p-4 bg-gray-800/70 rounded-lg flex justify-between items-center ring-1 ring-gray-700/50">
+                        <div>
+                            <span class="font-medium ${color}">${task.name}</span>
+                            <p class="text-xs text-gray-500">Set Date: ${task.expiry} - Type: ${task.type}</p>
+                        </div>
+                        <button onclick="simulateAIAction('${task.name}', '${task.type}')" class="text-sm text-indigo-400 hover:text-indigo-300 font-medium">${action}</button>
+                    </li>
+                `;
+            }).join('');
+
+
+            const content = `
+                <h2 class="text-3xl font-bold text-gray-100 mb-6">Home Management & AI Assistance</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Task List & AI Reminders -->
+                    <div class="lg:col-span-2 p-6 bg-gray-900/50 rounded-2xl shadow-xl ring-1 ring-gray-700/50">
+                        <h3 class="text-xl font-semibold mb-4 text-green-400">Prioritized Reminders & Kitchen Help</h3>
+                        <ul class="space-y-3">
+                            ${notifications}
+                        </ul>
+                        <p class="text-sm text-gray-500 mt-4">*The AI automatically prioritizes items nearing expiration (Critical/Warning) or tasks you are actively engaging with.</p>
+                    </div>
+
+                    <!-- Input Panel -->
+                    <div class="lg:col-span-1 p-6 bg-gray-900/50 rounded-2xl shadow-xl ring-1 ring-gray-700/50">
+                        <h3 class="text-xl font-semibold mb-4 text-indigo-400">Add New Item</h3>
+                        <input type="text" id="new-item-name" placeholder="Item Name (e.g., Bread, Clean Window)" class="w-full p-2 mb-3 rounded-lg bg-gray-700 text-gray-100 border-none focus:ring-indigo-500">
+                        <input type="date" id="new-item-date" class="w-full p-2 mb-3 rounded-lg bg-gray-700 text-gray-100 border-none focus:ring-indigo-500">
+                        <select id="new-item-type" class="w-full p-2 mb-4 rounded-lg bg-gray-700 text-gray-100 border-none focus:ring-indigo-500">
+                            <option value="recipe">Recipe/Meal</option>
+                            <option value="cleaning">Cleaning Task</option>
+                            <option value="shopping">Shopping Item</option>
+                        </select>
+                        <button onclick="simulateAddItem()" class="w-full py-2 bg-indigo-600 rounded-lg hover:bg-indigo-700 transition font-medium">Add to List</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('page-home').innerHTML = content;
+            lucide.createIcons();
+        }
+
+        // 3. CASUAL PAGE
+        function renderCasualPage() {
+            const content = `
+                <h2 class="text-3xl font-bold text-gray-100 mb-6">Casual Space (Fully Customizable)</h2>
+                <div class="p-6 h-96 bg-gray-900/50 rounded-2xl shadow-xl ring-1 ring-gray-700/50">
+                    <h3 class="text-xl font-semibold text-purple-400 mb-3">Your Free-Form Canvas</h3>
+                    <div id="customizable-editor" contenteditable="true"
+                         class="customizable-content w-full h-full p-4 bg-gray-800/50 rounded-lg overflow-y-auto text-gray-300 border-2 border-dashed border-gray-700 hover:border-purple-500 transition duration-300">
+                        <p>This area is entirely yours. You can add, edit, or delete anything here.</p>
+                        <p>Use it for brainstorming, journaling, quick notes, or customizing your personal view!</p>
+                        <ul>
+                            <li>Just type away.</li>
+                            <li>The content is preserved across page switches (simulated persistence).</li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mt-4">*Note: This content is stored temporarily in the browser session.</p>
+            `;
+            document.getElementById('page-casual').innerHTML = content;
+            lucide.createIcons();
+        }
+
+        // 4. AI ASSISTANT PAGE
+        function renderAIPage() {
+            const history = MOCK_DATA.ai_chat_history.map(msg => `
+                <div class="flex mb-4 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-xl p-4 rounded-xl ${msg.role === 'user' ? 'bg-indigo-600 text-white rounded-br-none' : 'bg-gray-700 text-gray-100 rounded-tl-none'} shadow-md">
+                        <p class="font-bold mb-1">${msg.role === 'ai' ? 'AI Assistant' : 'You'}</p>
+                        <p>${msg.text}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            const content = `
+                <h2 class="text-3xl font-bold text-gray-100 mb-6">AI Assistant</h2>
+                <div class="flex flex-col h-[70vh] bg-gray-900/50 rounded-2xl shadow-xl ring-1 ring-gray-700/50">
+                    <!-- Chat History -->
+                    <div id="chat-history" class="flex-grow p-6 overflow-y-auto custom-scrollbar">
+                        ${history}
+                    </div>
+                    <!-- Input Area -->
+                    <div class="p-4 border-t border-gray-700 flex space-x-3">
+                        <input type="text" id="ai-input" placeholder="Ask me anything simple..." class="flex-grow p-3 rounded-lg bg-gray-800 text-gray-100 border-none focus:ring-indigo-500" onkeydown="if(event.key === 'Enter') simulateAISend()">
+                        <button onclick="simulateAISend()" class="p-3 bg-indigo-600 rounded-lg hover:bg-indigo-700 transition">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('page-ai').innerHTML = content;
+            // Scroll to bottom of chat history on load
+            document.getElementById('chat-history')?.scrollTo(0, document.getElementById('chat-history').scrollHeight);
+            lucide.createIcons();
+        }
+
+
+        // --- Page Switching and Initialization ---
+        const pageRenderers = {
+            'work': renderWorkPage,
+            'home': renderHomePage,
+            'casual': renderCasualPage,
+            'ai': renderAIPage
+        };
+
+        function loadPage(pageName) {
+            // Hide all pages
+            ['page-work', 'page-home', 'page-casual', 'page-ai'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            // Show and render the current page
+            const pageElement = document.getElementById(`page-${pageName}`);
+            pageElement.classList.remove('hidden');
+            
+            // Execute the rendering function
+            if (pageRenderers[pageName]) {
+                pageRenderers[pageName]();
+            }
+            
+            currentPage = pageName;
+        }
+        
+        // --- AI Simulation Functions ---
+        
+        // Simulates AI response when user interacts with Home tasks
+        function simulateAIAction(taskName, taskType) {
+            let responseText;
+            if (taskType === 'recipe') {
+                responseText = `Ah, the ${taskName}! I can set a timer. How long should I set the timer for? (e.g., 20 minutes for boiling, 45 minutes for baking).`;
+            } else if (taskType === 'cleaning') {
+                responseText = `Cleaning the ${taskName} is easiest with a mix of baking soda and vinegar. I've sent you a quick step-by-step guide to your Email box (simulated notification).`;
+                MOCK_DATA.email += 1; // Simulate email update
+                updateNotificationPills();
+            } else if (taskType === 'critical' || taskType === 'warning') {
+                responseText = `WARNING: The ${taskName} is critical. I've sent a reminder notification and placed it at the top of your list.`;
+            } else {
+                 responseText = `Got it. Let me know what you need help with regarding ${taskName}.`;
+            }
+            console.log(`AI Simulation: ${responseText}`);
+            alertUser(responseText); // Use custom alert function
+        }
+
+        // Simulates adding a new item
+        function simulateAddItem() {
+            const name = document.getElementById('new-item-name').value;
+            const expiry = document.getElementById('new-item-date').value;
+            const type = document.getElementById('new-item-type').value;
+
+            if (name && expiry && type) {
+                const newItem = {
+                    id: Date.now(),
+                    name: name,
+                    type: type,
+                    status: 'pending',
+                    expiry: expiry
+                };
+                MOCK_DATA.home_tasks.push(newItem);
+                document.getElementById('new-item-name').value = '';
+                document.getElementById('new-item-date').value = '';
+                loadPage('home'); // Reload home page to show new item
+                alertUser(`Item "${name}" added successfully! AI will monitor the expiry date.`);
+            } else {
+                alertUser("Please fill in all fields (Name and Date) to add a new item.");
+            }
+        }
+        
+        // Simulates AI Chat response
+        function simulateAISend() {
+            const inputElement = document.getElementById('ai-input');
+            const userText = inputElement.value.trim();
+
+            if (!userText) return;
+
+            // Add user message to history
+            MOCK_DATA.ai_chat_history.push({ role: 'user', text: userText });
+            inputElement.value = '';
+
+            // Simulate AI thinking time
+            const chatHistory = document.getElementById('chat-history');
+            chatHistory.innerHTML += `
+                <div class="flex mb-4 justify-start">
+                    <div class="max-w-xl p-4 rounded-xl bg-gray-700 text-gray-100 rounded-tl-none shadow-md">
+                        <p class="font-bold mb-1">AI Assistant</p>
+                        <p class="text-sm animate-pulse">Thinking...</p>
+                    </div>
+                </div>
+            `;
+            chatHistory.scrollTo(0, chatHistory.scrollHeight);
+
+            setTimeout(() => {
+                let aiResponse;
+                const lowerCaseText = userText.toLowerCase();
+
+                if (lowerCaseText.includes('timer')) {
+                    aiResponse = "I have set a timer for 10 minutes. I will notify you when the time is up! Always happy to help with cooking.";
+                } else if (lowerCaseText.includes('clean')) {
+                    aiResponse = "To clean the item, use a mild solution of soap and warm water. For tough stains, try a 1:1 vinegar solution. Safety first!";
+                } else if (lowerCaseText.includes('project')) {
+                    aiResponse = "I see your project status is currently 'Review'. Do you want me to generate a brief summary report or check on a colleague's progress?";
+                } else {
+                    aiResponse = `That's a simple request, and I can certainly assist! My current local AI model processes information based on your current page context. You asked: "${userText}". Here is a generic response for now.`;
+                }
+
+                // Remove placeholder and add final AI message
+                MOCK_DATA.ai_chat_history.pop(); // Remove the "Thinking" placeholder
+                MOCK_DATA.ai_chat_history.push({ role: 'ai', text: aiResponse });
+
+                // Re-render the chat
+                renderAIPage();
+
+            }, 1500);
+        }
+
+        // Simulates custom alert/modal (instead of window.alert)
+        function alertUser(message) {
+            console.log("NOTIFICATION:", message);
+            // In a real application, this would trigger a visible modal or toast notification.
+            // For this demo, we use console log and a simple visual cue.
+            const header = document.querySelector('header');
+            const notificationPill = document.createElement('div');
+            notificationPill.className = 'fixed top-16 right-4 p-3 bg-indigo-700 text-white rounded-lg shadow-xl z-50 transition-opacity duration-300';
+            notificationPill.textContent = 'System Alert: ' + message;
+            document.body.appendChild(notificationPill);
+            
+            setTimeout(() => {
+                notificationPill.style.opacity = '0';
+                setTimeout(() => notificationPill.remove(), 300);
+            }, 5000);
+        }
+
+        // Initial setup
+        loadPage(currentPage);
+    </script>
+</body>
+</html>
